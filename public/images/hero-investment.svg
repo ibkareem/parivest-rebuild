@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 620" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="108" y1="66" x2="565" y2="535" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAF7E7"/>
+      <stop offset="1" stop-color="#F3F0E6"/>
+    </linearGradient>
+    <linearGradient id="building" x1="254" y1="185" x2="475" y2="465" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDFDF7"/>
+      <stop offset="1" stop-color="#DCE9DB"/>
+    </linearGradient>
+    <linearGradient id="green" x1="120" y1="302" x2="566" y2="493" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#52C447"/>
+      <stop offset="1" stop-color="#1F8E55"/>
+    </linearGradient>
+    <filter id="shadow" x="82" y="86" width="550" height="480" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#193D2D" flood-opacity=".12"/>
+    </filter>
+  </defs>
+  <circle cx="352" cy="308" r="257" fill="url(#sky)"/>
+  <circle cx="352" cy="308" r="218" stroke="#B9DDB0" stroke-dasharray="4 11" stroke-width="2"/>
+  <path d="M96 431c61-38 107-50 160-39 68 14 117 61 183 57 56-3 91-37 154-40v105H96V431Z" fill="#D4E8C8"/>
+  <path d="M112 476c66-25 110-23 167 0 47 19 102 24 145 7 53-21 104-18 161 3v58H112v-68Z" fill="#A6D49C"/>
+  <g filter="url(#shadow)">
+    <path d="M216 276 354 186l139 90v177H216V276Z" fill="url(#building)" stroke="#B7CDB6" stroke-width="2"/>
+    <path d="m199 284 155-103 156 103-11 17-145-94-144 94-11-17Z" fill="#27533E"/>
+    <path d="M245 299h71v73h-71v-73Zm108 0h71v73h-71v-73Zm-108 96h71v58h-71v-58Zm108 0h71v58h-71v-58Z" fill="#A7C9B8" stroke="#6A927E" stroke-width="3"/>
+    <path d="M278 299v73m108-73v73M245 335h71m108 0h-71" stroke="#F7FBF4" stroke-width="4"/>
+    <path d="M422 302h45v153h-45V302Z" fill="#B5D5BF"/>
+    <path d="M429 315h31v38h-31v-38Zm0 50h31v38h-31v-38Z" fill="#6B9B84"/>
+    <path d="M325 395h58v74h-58v-74Z" fill="#244D3B"/>
+    <path d="M339 411h30v58h-30v-58Z" fill="#A8CDB7"/>
+    <path d="M216 453h277" stroke="#B7CDB6" stroke-width="5"/>
+    <path d="M188 467h333" stroke="#7DB878" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M111 201c0-17 14-31 31-31h57c17 0 31 14 31 31v8c0 17-14 31-31 31h-57c-17 0-31-14-31-31v-8Z" fill="#FFFFFF" stroke="#D8E5D5" stroke-width="2"/>
+    <text x="139" y="211" fill="#1E7544" font-family="Arial,sans-serif" font-size="27" font-weight="700">₦</text>
+    <path d="M481 129c0-17 14-31 31-31h57c17 0 31 14 31 31v8c0 17-14 31-31 31h-57c-17 0-31-14-31-31v-8Z" fill="#FFFFFF" stroke="#D8E5D5" stroke-width="2"/>
+    <text x="511" y="140" fill="#1E7544" font-family="Arial,sans-serif" font-size="27" font-weight="700">£</text>
+    <path d="M515 410c0-16 13-29 29-29h44c16 0 29 13 29 29v45c0 16-13 29-29 29h-44c-16 0-29-13-29-29v-45Z" fill="#FFFFFF" stroke="#D8E5D5" stroke-width="2"/>
+    <path d="M540 433h52m-26-26v52" stroke="#52B94A" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M136 513c36-31 78-39 121-27 21 6 37 17 57 23" stroke="#3B9555" stroke-width="5" stroke-linecap="round"/>
+    <path d="m297 498 18 11-20 7" stroke="#3B9555" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="132" cy="513" r="8" fill="#3B9555"/>
+  </g>
+  <g opacity=".7">
+    <circle cx="128" cy="320" r="4" fill="#4BAC50"/>
+    <circle cx="558" cy="245" r="6" fill="#4BAC50"/>
+    <circle cx="199" cy="118" r="5" fill="#8ACB7A"/>
+    <circle cx="554" cy="521" r="4" fill="#8ACB7A"/>
+  </g>
+</svg>
