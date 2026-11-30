@@ -12,7 +12,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
-import { FAQAccordion } from "@/components/FAQAccordion";
 import { ProductCard } from "@/components/sections/ProductCard";
 import { Stat } from "@/components/Stat";
 import { Testimonial } from "@/components/Testimonial";
@@ -20,8 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
-import { faqs, products, testimonials } from "@/lib/content";
-import Image from "next/image";
+import { products, testimonials } from "@/lib/content";
 import { OverviewCard } from "./OverviewCard";
 
 export function ProductOverview({

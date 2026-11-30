@@ -1,5 +1,3 @@
-import type { FAQItem } from "@/components/FAQAccordion";
-
 export const products = [
   {
     title: "FI UK Real Estate",
@@ -38,7 +36,6 @@ export const products = [
     terms: "3–36 month durations · GBP and NGN options",
   },
 ];
-
 
 export const testimonials = [
   {

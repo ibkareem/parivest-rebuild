@@ -11,14 +11,13 @@ import {
 } from "lucide-react";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
 import { MobileAppBar } from "@/components/MobileAppBar";
-import { FAQAccordion } from "@/components/FAQAccordion";
 import { PageIntro } from "@/components/PageIntro";
 import { ProductCard } from "@/components/sections/ProductCard";
 import { Container } from "@/components/ui/Container";
 import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { JsonLd } from "@/components/JsonLd";
-import { faqs, products } from "@/lib/content";
+import { products } from "@/lib/content";
 import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
 import Image from "next/image";
 
