@@ -1,6 +1,10 @@
 import { createClient } from "contentful";
 import type { Asset, Entry } from "contentful";
 
+/* ------------------------------------------------------------------ */
+/* Clients                                                             */
+/* ------------------------------------------------------------------ */
+
 const spaceId = process.env.CONTENTFUL_SPACE_ID;
 const accessToken = process.env.CONTENTFUL_ACCESS_TOKEN;
 
@@ -22,7 +26,7 @@ export const previewClient = process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
   : client;
 
 /* ------------------------------------------------------------------ */
-/* Skeletons                                                           */
+/* Skeletons — the full shape passed to getEntries()                   */
 /* ------------------------------------------------------------------ */
 
 export type AuthorSkeleton = {
@@ -61,14 +65,30 @@ export type BlogPostSkeleton = {
     content?: unknown;
     featureImage?: Asset;
     date?: string;
+    /** Reference to an author entry — kept loose to avoid recursive generic. */
     author?: Entry<AuthorSkeleton>;
+    /** Reference to a category entry. */
     category?: Entry<CategorySkeleton>;
+    /** Array of tag references. */
     tags?: Entry<TagSkeleton>[];
   };
 };
 
-export type BlogPost = Entry<BlogPostSkeleton>;
-export type CategoryEntry = Entry<CategorySkeleton>;
+/**
+ * Concrete returned type.
+ * `sys` comes from the SDK's `Entry`; `fields` is spelled out explicitly
+ * to prevent the `never` collapse that `Entry<BlogPostSkeleton>` triggers
+ * in recursive/reference contexts.
+ */
+export type BlogPost = {
+  sys: Entry<BlogPostSkeleton>["sys"];
+  fields: BlogPostSkeleton["fields"];
+};
+
+export type CategoryEntry = {
+  sys: Entry<CategorySkeleton>["sys"];
+  fields: CategorySkeleton["fields"];
+};
 
 /* ------------------------------------------------------------------ */
 /* Fetchers                                                            */
@@ -81,7 +101,7 @@ export async function getBlogPosts(limit = 12): Promise<BlogPost[]> {
       order: ["-sys.createdAt"],
       limit,
     });
-    return res.items;
+    return res.items as unknown as BlogPost[];
   } catch (error) {
     console.error("[contentful] getBlogPosts failed:", error);
     return [];
@@ -92,13 +112,14 @@ export async function getBlogPostBySlug(
   slug: string,
 ): Promise<BlogPost | null> {
   try {
-    // Fetch a page and filter locally — avoids the strict query key typing.
     const res = await client.getEntries<BlogPostSkeleton>({
       content_type: "post",
       order: ["-sys.createdAt"],
       limit: 200,
     });
-    const match = res.items.find((item) => item.fields.slug === slug);
+    const match = (res.items as unknown as BlogPost[]).find(
+      (item) => item.fields.slug === slug,
+    );
     return match ?? null;
   } catch (error) {
     console.error("[contentful] getBlogPostBySlug failed:", error);
@@ -114,7 +135,9 @@ export async function getCategoryBySlug(
       content_type: "category",
       limit: 100,
     });
-    const match = res.items.find((item) => item.fields.slug === slug);
+    const match = (res.items as unknown as CategoryEntry[]).find(
+      (item) => item.fields.slug === slug,
+    );
     return match ?? null;
   } catch (error) {
     console.error("[contentful] getCategoryBySlug failed:", error);
@@ -136,7 +159,7 @@ export async function getPostsByCategory(
       limit: 200,
     });
 
-    const filtered = res.items.filter(
+    const filtered = (res.items as unknown as BlogPost[]).filter(
       (item) => item.fields.category?.sys.id === categoryEntry.sys.id,
     );
 
@@ -157,7 +180,7 @@ export async function getAdjacentPosts(
       order: ["-sys.createdAt"],
       limit,
     });
-    const posts = res.items;
+    const posts = res.items as unknown as BlogPost[];
     const idx = posts.findIndex((p) => p.fields.slug === slug);
     if (idx === -1) return { next: null, prev: null };
     return {
