@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { HeroBadge } from "@/components/HeroBadge";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
+import { FadeIn } from "./FadeIn";
+import { RevealHeroImage } from "./RevealHeroImage";
 
 export function Hero() {
   return (
@@ -20,17 +22,7 @@ export function Hero() {
             Invest without borders, live without limits.
             <br /> Invest in Naira and earn in Pounds.
           </p>
-          {/* <div className="hero-actions">
-            <Link href="/download" className="button button-primary button-lg">
-              Get started <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/products"
-              className="button button-secondary button-lg"
-            >
-              Explore products <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div> */}
+
           <div className="hero-store-row">
             <AppStoreButtons compact />
           </div>
@@ -38,17 +30,17 @@ export function Hero() {
         <div className="hero-art-wrap">
           <div className="hero-art-orbit orbit-one" aria-hidden="true" />
           <div className="hero-art-orbit orbit-two" aria-hidden="true" />
-          <Image
-            src="/images/heroImage.png"
-            alt="Illustration showing a UK property portfolio connected to Naira and Pounds currency symbols"
-            width={700}
-            height={620}
-            priority
-            sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
-            className="hero-art"
-          />
-          {/* <div className="hero-float-card float-currency"><span className="float-icon">₦</span><span><small>Start in</small><strong>Naira</strong></span><span className="float-arrow">↗</span></div>
-          <div className="hero-float-card float-pound"><span className="float-icon pound">£</span><span><small>Invest across</small><strong>Pounds</strong></span><span className="float-arrow">↗</span></div> */}
+          <RevealHeroImage delay={0.1}>
+            <Image
+              src="/images/heroImage.png"
+              alt="Illustration showing a UK property portfolio connected to Naira and Pounds currency symbols"
+              width={700}
+              height={620}
+              priority
+              sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+              className="hero-art"
+            />
+          </RevealHeroImage>
         </div>
       </div>
       {/* <div className="container-shell hero-bottom-row">

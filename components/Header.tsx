@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Button } from "@/components/ui/Button";
-import Image from "next/image";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -24,15 +22,19 @@ export function Header() {
         <Link
           className="brand-lockup"
           href="/"
-          aria-label="PariVest home"
           onClick={() => setMenuOpen(false)}
         >
-          <Image
-            src="/images/logo.png"
-            alt="parivest logo"
-            width={183}
-            height={37}
-          />
+          <picture>
+            <source srcSet="/images/logo.webp" type="image/webp" />
+            <img
+              src="/images/logo.png"
+              alt="PariVest — home"
+              width={183}
+              height={37}
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
         </Link>
 
         <nav className="desktop-nav" aria-label="Main navigation">

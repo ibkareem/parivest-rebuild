@@ -21,6 +21,8 @@ import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { products, testimonials } from "@/lib/content";
 import { OverviewCard } from "./OverviewCard";
+import { Stagger, StaggerItem } from "./Stagger";
+import { FadeIn } from "./FadeIn";
 
 export function ProductOverview({
   includeAll = true,
@@ -44,11 +46,15 @@ export function ProductOverview({
             View all products <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <Grid columns={2}>
-          {items.map((item) => (
-            <ProductCard key={item.title} {...item} />
-          ))}
-        </Grid>
+        <Stagger>
+          <Grid columns={2}>
+            {items.map((item) => (
+              <StaggerItem key={item.title}>
+                <ProductCard {...item} />
+              </StaggerItem>
+            ))}
+          </Grid>
+        </Stagger>
       </Container>
     </Section>
   );
@@ -121,25 +127,26 @@ export function HowItWorksPreview() {
   return (
     <Section tone="soft">
       <Container>
-        <div className="section-heading centered-heading">
-          <span className="section-kicker">A clear journey</span>
-          <h2>Start Investing And Saving With PariVest.</h2>
-          <p>Grow your money, grow with us - explore our products today.</p>
-        </div>
+        <FadeIn>
+          <div className="section-heading centered-heading">
+            <span className="section-kicker">A clear journey</span>
+            <h2>Start Investing And Saving With PariVest.</h2>
+            <p>Grow your money, grow with us — explore our products today.</p>
+          </div>
+        </FadeIn>
 
         <div className="steps-grid">
           {steps.map((step, i) => (
-            <OverviewCard
-              key={step.title}
-              title={step.title}
-              description={step.text}
-              image={step.image}
-              width={step.width}
-              height={step.height}
-              variant={i === 1 ? "primary" : "default"}
-              color={step.color}
-              hoverColor={step.hoverColor}
-            />
+            <StaggerItem key={step.title}>
+              <OverviewCard
+                title={step.title}
+                description={step.text}
+                image={step.image}
+                width={step.width}
+                height={step.height}
+                variant={i === 1 ? "primary" : "default"}
+              />
+            </StaggerItem>
           ))}
         </div>
 
@@ -159,7 +166,7 @@ export function CurrencySection() {
     <Section>
       <Container>
         <div className="currency-panel">
-          <div className="currency-copy">
+          <FadeIn className="currency-copy">
             <span className="section-kicker">Think across currencies</span>
             <h2>Your goals don’t stop at one border.</h2>
             <p>
@@ -171,8 +178,9 @@ export function CurrencySection() {
               Compare product options{" "}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </div>
-          <div
+          </FadeIn>
+          <FadeIn
+            delay={0.15}
             className="currency-visual"
             aria-label="Naira and Pounds currency symbols connected by an exchange path"
           >
@@ -189,7 +197,7 @@ export function CurrencySection() {
             <div className="currency-caption">
               Clear terms before you commit
             </div>
-          </div>
+          </FadeIn>
         </div>
       </Container>
     </Section>
@@ -201,7 +209,7 @@ export function TrustPreview() {
     <Section tone="dark">
       <Container>
         <div className="trust-grid">
-          <div className="trust-copy">
+          <FadeIn className="trust-copy">
             <span className="section-kicker">Trust starts with clarity</span>
             <h2>Know who’s involved. Know what you’re signing up for.</h2>
             <p>
@@ -215,9 +223,9 @@ export function TrustPreview() {
               Explore trust & security{" "}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </div>
-          <div className="trust-points">
-            <div>
+          </FadeIn>
+          <Stagger className="trust-points">
+            <StaggerItem>
               <span>
                 <Landmark size={20} aria-hidden="true" />
               </span>
@@ -228,8 +236,8 @@ export function TrustPreview() {
                   current PariVest FAQ.
                 </p>
               </div>
-            </div>
-            <div>
+            </StaggerItem>
+            <StaggerItem>
               <span>
                 <FileCheck2 size={20} aria-hidden="true" />
               </span>
@@ -240,8 +248,8 @@ export function TrustPreview() {
                   published on the current website.
                 </p>
               </div>
-            </div>
-            <div>
+            </StaggerItem>
+            <StaggerItem>
               <span>
                 <ShieldCheck size={20} aria-hidden="true" />
               </span>
@@ -252,8 +260,8 @@ export function TrustPreview() {
                   plan terms matter.
                 </p>
               </div>
-            </div>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
         <div className="partner-reference-band">
           <span className="partner-reference-label">
@@ -279,10 +287,12 @@ export function TestimonialsSection() {
   return (
     <Section>
       <Container>
-        <div className="section-heading">
-          <span className="section-kicker">Testimonies</span>
-          <h2>What Our Investors Are Saying.</h2>
-        </div>
+        <FadeIn>
+          <div className="section-heading">
+            <span className="section-kicker">Testimonies</span>
+            <h2>What Our Investors Are Saying.</h2>
+          </div>
+        </FadeIn>
         <Grid columns={3}>
           {testimonials.map((item) => (
             <Testimonial key={item.name} {...item} image={item.image} />

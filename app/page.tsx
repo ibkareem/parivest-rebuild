@@ -2,13 +2,10 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Partners } from "@/components/Partners";
 import {
-  FAQPreview,
   FinalAppCTA,
   HowItWorksPreview,
   ProductOverview,
-  ProductStats,
   TestimonialsSection,
-  TrustPreview,
 } from "@/components/HeroContentSections";
 import { MobileAppBar } from "@/components/MobileAppBar";
 import { JsonLd } from "@/components/JsonLd";
@@ -49,17 +46,14 @@ export default function HomePage() {
     <>
       <JsonLd data={homeFaqSchema} />
       <Hero />
-      {/* <ProductStats /> */}
       <ProductOverview />
       <HowItWorksPreview />
       <BannerCard
         image="/images/banner-mockup.png"
         text="Invest on your terms — starting from just ₦10,000, with the freedom to add more whenever you choose."
       />
-      {/* <TrustPreview /> */}
       <TestimonialsSection />
       <Partners />
-      {/* <FAQPreview /> */}
       <FinalAppCTA />
       <MobileAppBar />
     </>
