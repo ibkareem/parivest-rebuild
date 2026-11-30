@@ -1,146 +1,313 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Compass, Handshake, Layers3 } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { PageIntro } from "@/components/PageIntro";
 import { Container } from "@/components/ui/Container";
-import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
-import { companyDetails } from "@/lib/content";
-import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
 import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
+import { getBlogPosts } from "@/lib/contentful/client";
 
 export const metadata: Metadata = pageMetadata(
-  "About PariVest | A Fintech for Cross-Currency Goals",
-  "Learn about PariVest Technologies Limited and its investment and savings platform for customers exploring Naira and Pound-denominated options.",
-  "/about",
+  "Blog | Insights on Investing, Savings and Cross-Currency Goals",
+  "Read the latest from PariVest — guides on UK real-estate investing, Naira and Pound savings, and building long-term wealth.",
+  "/blog",
 );
 
-const breadcrumb = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: siteUrlForSchema },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "About",
-      item: `${siteUrlForSchema}/about`,
-    },
-  ],
+export const revalidate = 60;
+
+const POSTS_PER_PAGE = 9;
+
+type PageProps = {
+  searchParams: Promise<{ page?: string }>;
 };
 
-export default function AboutPage() {
+function getImageUrl(featureImage: unknown): string | null {
+  const url = (featureImage as { fields?: { file?: { url?: string } } })?.fields
+    ?.file?.url;
+  if (!url) return null;
+  return url.startsWith("//") ? `https:${url}` : url;
+}
+
+function getExcerpt(fields: Record<string, unknown>): string | null {
+  const candidate =
+    (fields.excerpt as string | undefined) ??
+    (fields.summary as string | undefined) ??
+    (fields.description as string | undefined);
+  return typeof candidate === "string" ? candidate : null;
+}
+
+function getDate(fields: Record<string, unknown>): string | null {
+  const raw =
+    (fields.date as string | undefined) ??
+    (fields.publishedDate as string | undefined) ??
+    (fields.publishDate as string | undefined);
+  if (!raw) return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime())
+    ? null
+    : d.toLocaleDateString("en-NG", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+}
+
+function getCategory(fields: Record<string, unknown>): string | null {
+  const cat = fields.category as
+    | { fields?: Record<string, unknown> }
+    | undefined;
+  if (!cat?.fields) return null;
+  return (
+    (cat.fields.category as string | undefined) ??
+    (cat.fields.title as string | undefined) ??
+    (cat.fields.name as string | undefined) ??
+    null
+  );
+}
+
+/** Build a ?page=N URL. Page 1 has no query string so /blog is canonical. */
+function pageHref(page: number): string {
+  return page <= 1 ? "/blog" : `/blog?page=${page}`;
+}
+
+/** Compact page-number window: 1 … 4 5 [6] 7 8 … 20 */
+function getPageWindow(
+  current: number,
+  total: number,
+  radius = 1,
+): Array<number | "ellipsis-l" | "ellipsis-r"> {
+  const pages: Array<number | "ellipsis-l" | "ellipsis-r"> = [];
+  const start = Math.max(2, current - radius);
+  const end = Math.min(total - 1, current + radius);
+
+  pages.push(1);
+  if (start > 2) pages.push("ellipsis-l");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("ellipsis-r");
+  if (total > 1) pages.push(total);
+
+  return pages;
+}
+
+export default async function BlogPage({ searchParams }: PageProps) {
+  const { page: pageParam } = await searchParams;
+  const requestedPage = Number.parseInt(pageParam ?? "1", 10);
+  const currentPage =
+    Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+  // Fetch all posts so we can paginate in memory.
+  // (If the library grows past ~100 posts, switch getBlogPosts to accept
+  // skip/limit and use Contentful's pagination directly.)
+  const allPosts = await getBlogPosts(200);
+  const totalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const startIndex = (safePage - 1) * POSTS_PER_PAGE;
+  const posts = allPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
+
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "PariVest Blog",
+    url: `${siteUrlForSchema}/blog`,
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.fields.title,
+      url: `${siteUrlForSchema}/blog/${post.fields.slug}`,
+    })),
+  };
+
   return (
     <>
-      <JsonLd data={breadcrumb} />
+      <JsonLd data={blogSchema} />
       <PageIntro
-        eyebrow="About PariVest"
-        title=" Empowering You To Grow And Manage Your Finances."
-        description="PariVest is a real estate investment management company that makes UK property investment accessible and rewarding. With PariVest, you can invest using Naira and earn returns in Pounds — starting with as little as ₦10,000 or £10."
+        eyebrow="Insights"
+        title="Stories, guides and updates from PariVest."
+        description="Practical reads on investing, savings, and building wealth across naira and pounds."
       />
+
       <Section>
         <Container>
-          <div className="about-story-grid">
-            <div>
-              <span className="section-kicker">Why we exist</span>
-              <h2>More clarity between your goals and your options.</h2>
+          {posts.length === 0 ? (
+            <div
+              className="surface-card"
+              style={{ padding: "2.5rem", textAlign: "center" }}
+            >
+              <h2 style={{ marginTop: 0 }}>No posts yet</h2>
+              <p className="text-muted">New articles will appear here soon.</p>
             </div>
-            <div className="prose-block">
-              <p>
-                Unlike traditional real estate platforms that demand large
-                upfront payments and long-term commitments, we remove the
-                barriers and open the doors to global property investment for
-                everyone.
-              </p>
-              <p>
-                For decades, real estate has been one of the world’s safest and
-                most reliable asset classes. At PariVest, we bring this
-                opportunity to a wider audience by simplifying the process — no
-                physical asset ownership, no management hassle, just smart
-                investing made easy.
-              </p>
-              <p>
-                Our mission is simple: to help you build a secure financial
-                future through innovative real estate-focused investment
-                products.
-              </p>
-            </div>
-          </div>
-          <Grid columns={3}>
-            <Card className="about-value-card">
-              <span className="detail-icon">
-                <Compass size={22} aria-hidden="true" />
-              </span>
-              <h3>Clarity you can act on</h3>
-              <p>
-                Currency, timeline, fees and access rules are laid out plainly —
-                so you can compare options and choose with confidence, not
-                guesswork.
-              </p>
-            </Card>
-            <Card className="about-value-card">
-              <span className="detail-icon blue">
-                <Layers3 size={22} aria-hidden="true" />
-              </span>
-              <h3>Options for every goal</h3>
-              <p>
-                Whether you're building pounds from naira or growing savings
-                closer to home, each PariVest product is designed for a
-                different purpose — with terms that match.
-              </p>
-            </Card>
-            <Card className="about-value-card">
-              <span className="detail-icon orange">
-                <Handshake size={22} aria-hidden="true" />
-              </span>
-              <h3>A team in your corner</h3>
-              <p>
-                Real people, reachable when it matters. Every plan comes with
-                the documents that govern it — and someone to talk to when you
-                have questions.
-              </p>
-            </Card>
-          </Grid>
+          ) : (
+            <>
+              <div className="grid-layout">
+                {posts.map((post) => {
+                  const fields = post.fields as unknown as Record<
+                    string,
+                    unknown
+                  >;
+                  const title = post.fields.title;
+                  const slug = post.fields.slug;
+                  const imageUrl = getImageUrl(post.fields.featureImage);
+                  const excerpt = getExcerpt(fields);
+                  const formatted = getDate(fields);
+                  const category = getCategory(fields);
+
+                  return (
+                    <Card key={post.sys.id} className="product-card">
+                      <Link
+                        href={`/blog/${slug}`}
+                        style={{
+                          textDecoration: "none",
+                          display: "flex",
+                          flexDirection: "column",
+                          height: "100%",
+                        }}
+                      >
+                        {imageUrl ? (
+                          <div
+                            style={{
+                              position: "relative",
+                              width: "100%",
+                              aspectRatio: "16 / 9",
+                              borderRadius: "14px",
+                              overflow: "hidden",
+                              marginBottom: "1rem",
+                              background: "var(--pv-surface-alt)",
+                            }}
+                          >
+                            <Image
+                              src={imageUrl}
+                              alt={title}
+                              fill
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                              style={{ objectFit: "cover" }}
+                            />
+                          </div>
+                        ) : null}
+
+                        {category ? (
+                          <span className="eyebrow-tag">{category}</span>
+                        ) : null}
+
+                        <h3 style={{ marginTop: category ? ".6rem" : 0 }}>
+                          {title}
+                        </h3>
+
+                        {excerpt ? <p>{excerpt}</p> : null}
+
+                        <div
+                          style={{
+                            marginTop: "auto",
+                            paddingTop: "1rem",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: ".5rem",
+                          }}
+                        >
+                          <span className="text-link">
+                            Read article{" "}
+                            <ArrowUpRight size={15} aria-hidden="true" />
+                          </span>
+                          {formatted ? (
+                            <span
+                              className="text-muted"
+                              style={{ fontSize: ".72rem" }}
+                            >
+                              {formatted}
+                            </span>
+                          ) : null}
+                        </div>
+                      </Link>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {totalPages > 1 ? (
+                <nav className="blog-pagination" aria-label="Blog pagination">
+                  {safePage > 1 ? (
+                    <Link
+                      href={pageHref(safePage - 1)}
+                      className="pagination-arrow"
+                      aria-label="Previous page"
+                    >
+                      <ArrowLeft size={16} aria-hidden="true" />
+                      <span>Previous</span>
+                    </Link>
+                  ) : (
+                    <span
+                      className="pagination-arrow is-disabled"
+                      aria-hidden="true"
+                    >
+                      <ArrowLeft size={16} aria-hidden="true" />
+                      <span>Previous</span>
+                    </span>
+                  )}
+
+                  <ol className="pagination-list">
+                    {getPageWindow(safePage, totalPages).map((entry, i) => {
+                      if (typeof entry === "string") {
+                        return (
+                          <li
+                            key={`${entry}-${i}`}
+                            className="pagination-ellipsis"
+                            aria-hidden="true"
+                          >
+                            …
+                          </li>
+                        );
+                      }
+                      const isCurrent = entry === safePage;
+                      return (
+                        <li key={entry}>
+                          {isCurrent ? (
+                            <span
+                              className="pagination-page is-current"
+                              aria-current="page"
+                            >
+                              {entry}
+                            </span>
+                          ) : (
+                            <Link
+                              href={pageHref(entry)}
+                              className="pagination-page"
+                              aria-label={`Page ${entry}`}
+                            >
+                              {entry}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  {safePage < totalPages ? (
+                    <Link
+                      href={pageHref(safePage + 1)}
+                      className="pagination-arrow"
+                      aria-label="Next page"
+                    >
+                      <span>Next</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <span
+                      className="pagination-arrow is-disabled"
+                      aria-hidden="true"
+                    >
+                      <span>Next</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                  )}
+                </nav>
+              ) : null}
+            </>
+          )}
         </Container>
       </Section>
-      {/* <Section tone="soft">
-        <Container>
-          <div className="company-facts">
-            <div>
-              <span className="section-kicker">Company details</span>
-              <h2>Who you are dealing with.</h2>
-              <p>
-                These identifiers are reproduced from the current PariVest
-                website and should be verified against the latest corporate and
-                licensing records before publication.
-              </p>
-              <Link href="/security" className="text-link">
-                View trust and security details{" "}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <dl>
-              <div>
-                <dt>Legal entity</dt>
-                <dd>{companyDetails.name}</dd>
-              </div>
-              <div>
-                <dt>CAC registration number</dt>
-                <dd>RC {companyDetails.cac}</dd>
-              </div>
-              <div>
-                <dt>Cooperative Society Licence</dt>
-                <dd>{companyDetails.cooperativeLicence}</dd>
-              </div>
-              <div>
-                <dt>Registered office published</dt>
-                <dd>{companyDetails.address}</dd>
-              </div>
-            </dl>
-          </div>
-        </Container>
-      </Section> */}
     </>
   );
 }
