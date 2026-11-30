@@ -5,7 +5,7 @@ const partners = [
   {
     src: "/images/ndpc-footer.png",
     alt: "NDPC",
-    href: "https://ndpc.gov.ng", // replace with real URL
+    href: "https://services.ndpc.gov.ng/portal/?page=verify-c&d=dn36111571313&id=21694&sn=bc0a94796e0eb9fe2ec57270d04f528d&t=dp_registration&tp=nwp_eosic", // replace with real URL
     label: "Visit NDPC",
   },
   {
