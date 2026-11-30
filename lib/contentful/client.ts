@@ -1,9 +1,5 @@
 import { createClient } from "contentful";
-import type { Entry, Asset } from "contentful";
-
-/* ------------------------------------------------------------------ */
-/* Clients                                                             */
-/* ------------------------------------------------------------------ */
+import type { Asset, Entry } from "contentful";
 
 const spaceId = process.env.CONTENTFUL_SPACE_ID;
 const accessToken = process.env.CONTENTFUL_ACCESS_TOKEN;
@@ -26,8 +22,35 @@ export const previewClient = process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
   : client;
 
 /* ------------------------------------------------------------------ */
-/* Types — mirror the real Contentful model                            */
+/* Skeletons                                                           */
 /* ------------------------------------------------------------------ */
+
+export type AuthorSkeleton = {
+  contentTypeId: "author";
+  fields: {
+    name?: string;
+    title?: string;
+    fullName?: string;
+  };
+};
+
+export type CategorySkeleton = {
+  contentTypeId: "category";
+  fields: {
+    category?: string;
+    slug?: string;
+    title?: string;
+    name?: string;
+  };
+};
+
+export type TagSkeleton = {
+  contentTypeId: "tags";
+  fields: {
+    tags?: string;
+    slug?: string;
+  };
+};
 
 export type BlogPostSkeleton = {
   contentTypeId: "post";
@@ -38,24 +61,14 @@ export type BlogPostSkeleton = {
     content?: unknown;
     featureImage?: Asset;
     date?: string;
-    author?: Entry<{ name?: string; title?: string; fullName?: string }>;
-    category?: Entry<{ category?: string; slug?: string }>;
-    tags?: Entry<{ tags?: string; slug?: string }>[];
+    author?: Entry<AuthorSkeleton>;
+    category?: Entry<CategorySkeleton>;
+    tags?: Entry<TagSkeleton>[];
   };
 };
 
-/**
- * Intersection re-asserts the `fields` shape so `.fields.slug` etc. are
- * always visible to TypeScript — `Entry<T>` widens `fields` to `{}` in
- * some generic positions otherwise.
- */
-export type BlogPost = Entry<BlogPostSkeleton["fields"]> & {
-  fields: BlogPostSkeleton["fields"];
-};
-
-export type CategoryEntry = Entry<{ category: string; slug: string }> & {
-  fields: { category: string; slug: string };
-};
+export type BlogPost = Entry<BlogPostSkeleton>;
+export type CategoryEntry = Entry<CategorySkeleton>;
 
 /* ------------------------------------------------------------------ */
 /* Fetchers                                                            */
@@ -63,12 +76,12 @@ export type CategoryEntry = Entry<{ category: string; slug: string }> & {
 
 export async function getBlogPosts(limit = 12): Promise<BlogPost[]> {
   try {
-    const res = await client.getEntries<BlogPostSkeleton["fields"]>({
+    const res = await client.getEntries<BlogPostSkeleton>({
       content_type: "post",
       order: ["-sys.createdAt"],
       limit,
     });
-    return res.items as unknown as BlogPost[];
+    return res.items;
   } catch (error) {
     console.error("[contentful] getBlogPosts failed:", error);
     return [];
@@ -79,12 +92,14 @@ export async function getBlogPostBySlug(
   slug: string,
 ): Promise<BlogPost | null> {
   try {
-    const res = await client.getEntries<BlogPostSkeleton["fields"]>({
+    // Fetch a page and filter locally — avoids the strict query key typing.
+    const res = await client.getEntries<BlogPostSkeleton>({
       content_type: "post",
-      "fields.slug": slug,
-      limit: 1,
+      order: ["-sys.createdAt"],
+      limit: 200,
     });
-    return (res.items[0] as unknown as BlogPost) ?? null;
+    const match = res.items.find((item) => item.fields.slug === slug);
+    return match ?? null;
   } catch (error) {
     console.error("[contentful] getBlogPostBySlug failed:", error);
     return null;
@@ -95,12 +110,12 @@ export async function getCategoryBySlug(
   slug: string,
 ): Promise<CategoryEntry | null> {
   try {
-    const res = await client.getEntries<{ category: string; slug: string }>({
+    const res = await client.getEntries<CategorySkeleton>({
       content_type: "category",
-      "fields.slug": slug,
-      limit: 1,
+      limit: 100,
     });
-    return (res.items[0] as unknown as CategoryEntry) ?? null;
+    const match = res.items.find((item) => item.fields.slug === slug);
+    return match ?? null;
   } catch (error) {
     console.error("[contentful] getCategoryBySlug failed:", error);
     return null;
@@ -112,21 +127,20 @@ export async function getPostsByCategory(
   limit = 50,
 ): Promise<BlogPost[]> {
   try {
-    const cat = await client.getEntries<{ category: string; slug: string }>({
-      content_type: "category",
-      "fields.slug": categorySlug,
-      limit: 1,
-    });
-    const categoryEntry = cat.items[0];
+    const categoryEntry = await getCategoryBySlug(categorySlug);
     if (!categoryEntry) return [];
 
-    const res = await client.getEntries<BlogPostSkeleton["fields"]>({
+    const res = await client.getEntries<BlogPostSkeleton>({
       content_type: "post",
-      "fields.category.sys.id": categoryEntry.sys.id,
       order: ["-sys.createdAt"],
-      limit,
+      limit: 200,
     });
-    return res.items as unknown as BlogPost[];
+
+    const filtered = res.items.filter(
+      (item) => item.fields.category?.sys.id === categoryEntry.sys.id,
+    );
+
+    return filtered.slice(0, limit);
   } catch (error) {
     console.error("[contentful] getPostsByCategory failed:", error);
     return [];
@@ -138,12 +152,12 @@ export async function getAdjacentPosts(
   limit = 100,
 ): Promise<{ next: BlogPost | null; prev: BlogPost | null }> {
   try {
-    const res = await client.getEntries<BlogPostSkeleton["fields"]>({
+    const res = await client.getEntries<BlogPostSkeleton>({
       content_type: "post",
       order: ["-sys.createdAt"],
       limit,
     });
-    const posts = res.items as unknown as BlogPost[];
+    const posts = res.items;
     const idx = posts.findIndex((p) => p.fields.slug === slug);
     if (idx === -1) return { next: null, prev: null };
     return {
