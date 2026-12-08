@@ -14,9 +14,7 @@ const navLinks = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const handleButtonClick = () => {
-    setMenuOpen(true);
-  };
+
   return (
     <header className="site-header">
       <div className="container-shell header-inner">
@@ -69,7 +67,7 @@ export function Header() {
           aria-label={
             menuOpen ? "Close navigation menu" : "Open navigation menu"
           }
-          onClick={handleButtonClick}
+          onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (
             <X size={21} aria-hidden="true" />
