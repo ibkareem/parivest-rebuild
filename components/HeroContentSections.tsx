@@ -46,15 +46,11 @@ export function ProductOverview({
             View all products <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <Stagger>
-          <Grid columns={2}>
-            {items.map((item) => (
-              <StaggerItem key={item.title}>
-                <ProductCard {...item} />
-              </StaggerItem>
-            ))}
-          </Grid>
-        </Stagger>
+        <Grid columns={2}>
+          {items.map((item) => (
+            <ProductCard {...item} key={item.title} />
+          ))}
+        </Grid>
       </Container>
     </Section>
   );
@@ -127,26 +123,23 @@ export function HowItWorksPreview() {
   return (
     <Section tone="soft">
       <Container>
-        <FadeIn>
-          <div className="section-heading centered-heading">
-            <span className="section-kicker">A clear journey</span>
-            <h2>Start Investing And Saving With PariVest.</h2>
-            <p>Grow your money, grow with us — explore our products today.</p>
-          </div>
-        </FadeIn>
+        <div className="section-heading centered-heading">
+          <span className="section-kicker">A clear journey</span>
+          <h2>Start Investing And Saving With PariVest.</h2>
+          <p>Grow your money, grow with us — explore our products today.</p>
+        </div>
 
         <div className="steps-grid">
           {steps.map((step, i) => (
-            <StaggerItem key={step.title}>
-              <OverviewCard
-                title={step.title}
-                description={step.text}
-                image={step.image}
-                width={step.width}
-                height={step.height}
-                variant={i === 1 ? "primary" : "default"}
-              />
-            </StaggerItem>
+            <OverviewCard
+              key={step.title}
+              title={step.title}
+              description={step.text}
+              image={step.image}
+              width={step.width}
+              height={step.height}
+              variant={i === 1 ? "primary" : "default"}
+            />
           ))}
         </div>
 
@@ -166,7 +159,7 @@ export function CurrencySection() {
     <Section>
       <Container>
         <div className="currency-panel">
-          <FadeIn className="currency-copy">
+          <div className="currency-copy">
             <span className="section-kicker">Think across currencies</span>
             <h2>Your goals don’t stop at one border.</h2>
             <p>
@@ -178,12 +171,7 @@ export function CurrencySection() {
               Compare product options{" "}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </FadeIn>
-          <FadeIn
-            delay={0.15}
-            className="currency-visual"
-            aria-label="Naira and Pounds currency symbols connected by an exchange path"
-          >
+
             <div className="currency-disc naira">
               ₦<small>NGN</small>
             </div>
@@ -197,7 +185,7 @@ export function CurrencySection() {
             <div className="currency-caption">
               Clear terms before you commit
             </div>
-          </FadeIn>
+          </div>
         </div>
       </Container>
     </Section>
@@ -209,7 +197,7 @@ export function TrustPreview() {
     <Section tone="dark">
       <Container>
         <div className="trust-grid">
-          <FadeIn className="trust-copy">
+          <div className="trust-copy">
             <span className="section-kicker">Trust starts with clarity</span>
             <h2>Know who’s involved. Know what you’re signing up for.</h2>
             <p>
@@ -223,7 +211,7 @@ export function TrustPreview() {
               Explore trust & security{" "}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </FadeIn>
+          </div>
           <Stagger className="trust-points">
             <StaggerItem>
               <span>
@@ -287,12 +275,10 @@ export function TestimonialsSection() {
   return (
     <Section>
       <Container>
-        <FadeIn>
-          <div className="section-heading">
-            <span className="section-kicker">Testimonies</span>
-            <h2>What Our Investors Are Saying.</h2>
-          </div>
-        </FadeIn>
+        <div className="section-heading">
+          <span className="section-kicker">Testimonies</span>
+          <h2>What Our Investors Are Saying.</h2>
+        </div>
         <Grid columns={3}>
           {testimonials.map((item) => (
             <Testimonial key={item.name} {...item} image={item.image} />

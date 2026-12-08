@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowUpRight,
   Building2,
   Check,
   CircleAlert,
@@ -53,23 +52,47 @@ export default function ProductsPage() {
   return (
     <>
       <JsonLd data={[...productSchemas, breadcrumb]} />
-      <PageIntro
-        eyebrow="Investment & savings"
-        title="Find a plan that fits your priorities."
-        description="Start Investing And Saving With PariVest.
-Grow your wealth the smart way."
-      >
-        <AppStoreButtons />
-      </PageIntro>
+
+      {/* Hero-style intro: copy left, image right — mirrors home Hero */}
+      <section className="hero-section products-hero">
+        <div className="container-shell hero-grid">
+          <div className="hero-copy">
+            <span className="section-kicker">{/* eyebrow */}Investment & savings</span>
+            <h1>
+              Find a plan that fits
+              <br />
+              <span>your priorities.</span>
+            </h1>
+            <p className="hero-description">
+              Start investing and saving with PariVest.
+              <br />
+              Grow your wealth the smart way.
+            </p>
+            <div className="hero-store-row">
+              <AppStoreButtons compact />
+            </div>
+          </div>
+          <div className="hero-art-wrap">
+            <div className="hero-art-orbit orbit-one" aria-hidden="true" />
+            <div className="hero-art-orbit orbit-two" aria-hidden="true" />
+              <Image
+                src="/images/productsImage.png"
+                alt="Illustration of PariVest investment and savings products"
+                width={700}
+                height={620}
+                priority
+                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+                className="hero-art"
+              />
+          </div>
+        </div>
+      </section>
+
       <Section>
         <Container>
           <div className="section-heading">
             <span className="section-kicker">Our Products</span>
             <h2>Build a portfolio with purpose.</h2>
-            {/* <p>
-              These products are different by currency, holding period and
-              access rules. They are not interchangeable.
-            </p> */}
           </div>
           <Grid columns={2}>
             <div id="uk-real-estate" className="product-detail-card">
@@ -94,10 +117,7 @@ Grow your wealth the smart way."
                 <li>Minimum investment of £10.</li>
               </ul>
               <p className="product-detail-footnote">
-                <Image src="/images/uk.png" alt="flag" width={56} height={56} />
-                {/* Review investment currency, FX conversion rate, payout currency,
-                fees and the property / portfolio risk disclosures for the
-                selected plan. */}
+                <Image src="/images/uk.png" alt="UK flag" width={56} height={56} />
               </p>
             </div>
             <div id="fixed-income" className="product-detail-card">
@@ -118,7 +138,9 @@ Grow your wealth the smart way."
                 <li>No withdrawal before maturity.</li>
                 <li>Minimum investment of N10,000.</li>
               </ul>
-              <Image src="/images/ng.png" alt="flag" width={56} height={56} />
+              <p className="product-detail-footnote">
+                <Image src="/images/ng.png" alt="Nigerian flag" width={56} height={56} />
+              </p>
             </div>
             <div id="flexi-save" className="product-detail-card">
               <div className="detail-icon orange">
@@ -148,7 +170,7 @@ Grow your wealth the smart way."
               <p className="product-detail-footnote">
                 <Image
                   src="/images/nguk.png"
-                  alt="flag"
+                  alt="Naira and pounds flags"
                   width={56}
                   height={56}
                 />
@@ -163,7 +185,7 @@ Grow your wealth the smart way."
               <p>
                 Turn your goals into reality with our Target Saver plans. Save
                 in Pounds or Naira — for a new car, rent, or that special
-                purchase — and hit your target with ease
+                purchase — and hit your target with ease.
               </p>
               <ul>
                 <li>
@@ -190,54 +212,23 @@ Grow your wealth the smart way."
               <p className="product-detail-footnote">
                 <Image
                   src="/images/nguk.png"
-                  alt="flag"
+                  alt="Naira and pounds flags"
                   width={56}
                   height={56}
                 />
               </p>
             </div>
           </Grid>
-          {/* <div className="risk-panel">
-            <CircleAlert size={21} aria-hidden="true" />
-            <div>
-              <strong>Important: read the plan terms before investing.</strong>
-              <p>
-                Investment values and returns are not guaranteed. Currency
-                movements, fees, liquidity restrictions and changes in the value
-                of underlying assets can affect outcomes. Past performance is
-                not a reliable indicator of future results.
-              </p>
-            </div>
-          </div> */}
         </Container>
       </Section>
-      {/* <Section tone="soft">
-        <Container>
-          <div className="faq-preview-grid">
-            <div>
-              <span className="section-kicker">Product questions</span>
-              <h2>What to understand before funding.</h2>
-              <p>
-                Start with the practical rules that affect access to your money
-                and when returns are paid.
-              </p>
-              <Link href="/faq" className="text-link">
-                More product FAQs <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <FAQAccordion items={faqs.slice(2, 7)} />
-          </div>
-        </Container>
-      </Section> */}
+
       <Section spacing="md">
         <Container>
           <div className="final-cta">
             <div>
               <span className="section-kicker">See live plan details</span>
               <h2>Get on your mobile device.</h2>
-              <p>
-                Download from your official app store.
-              </p>
+              <p>Download from your official app store.</p>
             </div>
             <AppStoreButtons />
           </div>

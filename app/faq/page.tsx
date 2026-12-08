@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/PageIntro";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
 import { faqs } from "@/lib/faqData";
+import Image from "next/image";
 
 export const metadata: Metadata = pageMetadata(
   "PariVest FAQs | Products, Payouts and Withdrawals",
@@ -40,11 +40,40 @@ export default function FAQPage() {
   return (
     <>
       <JsonLd data={[faqSchema, breadcrumb]} />
-      <PageIntro
-        eyebrow="Help centre"
-        title="Frequently Asked Questions (FAQs)."
-        description="The PariVest app brings users closer to the world of UK real estate from the comfort of their homes. Invest in a portfolio of UK real estate and earn returns in pounds. If you prefer to get your returns in naira, we have an option for you too."
-      />
+
+      {/* Hero-style intro: copy left, image right — mirrors home Hero */}
+      <section className="hero-section faq-hero">
+        <div className="container-shell hero-grid">
+          <div className="hero-copy">
+            <span className="section-kicker">Help centre</span>
+            <h1>
+              Frequently Asked
+              <br />
+              <span>Questions (FAQs).</span>
+            </h1>
+            <p className="hero-description">
+              The PariVest app brings users closer to the world of UK real
+              estate from the comfort of their homes. Invest in a portfolio of
+              UK real estate and earn returns in pounds. If you prefer to get
+              your returns in naira, we have an option for you too.
+            </p>
+          </div>
+          <div className="hero-art-wrap">
+            <div className="hero-art-orbit orbit-one" aria-hidden="true" />
+            <div className="hero-art-orbit orbit-two" aria-hidden="true" />
+              <Image
+                src="/images/faqImage.png"
+                alt="Illustration representing PariVest help centre and customer support"
+                width={700}
+                height={620}
+                priority
+                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+                className="hero-art"
+              />
+          </div>
+        </div>
+      </section>
+
       <Section>
         <Container>
           <div className="faq-page-layout">

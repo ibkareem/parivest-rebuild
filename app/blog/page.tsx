@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
-import { PageIntro } from "@/components/PageIntro";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
@@ -123,11 +122,37 @@ export default async function BlogPage({ searchParams }: PageProps) {
   return (
     <>
       <JsonLd data={blogSchema} />
-      <PageIntro
-        eyebrow="Insights"
-        title="Stories, guides and updates from PariVest."
-        description="Practical reads on investing, savings, and building wealth across naira and pounds."
-      />
+
+      {/* Hero-style intro: copy left, image right — mirrors home Hero */}
+      <section className="hero-section blog-hero">
+        <div className="container-shell hero-grid">
+          <div className="hero-copy">
+            <span className="section-kicker">Insights</span>
+            <h1>
+              Stories, guides and
+              <br />
+              <span>updates from PariVest.</span>
+            </h1>
+            <p className="hero-description">
+              Practical reads on investing, savings, and building wealth across
+              naira and pounds.
+            </p>
+          </div>
+          <div className="hero-art-wrap">
+            <div className="hero-art-orbit orbit-one" aria-hidden="true" />
+            <div className="hero-art-orbit orbit-two" aria-hidden="true" />
+              <Image
+                src="/images/blogImage.png"
+                alt="Illustration representing PariVest insights, guides and updates"
+                width={700}
+                height={620}
+                priority
+                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+                className="hero-art"
+              />
+          </div>
+        </div>
+      </section>
 
       <Section>
         <Container>

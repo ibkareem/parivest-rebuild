@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Compass, Handshake, Layers3 } from "lucide-react";
-import { PageIntro } from "@/components/PageIntro";
 import { Container } from "@/components/ui/Container";
 import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
+import { FadeIn } from "@/components/FadeIn";
 import { companyDetails } from "@/lib/content";
 import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
 import { JsonLd } from "@/components/JsonLd";
+import Image from "next/image";
 
 export const metadata: Metadata = pageMetadata(
   "About PariVest | A Fintech for Cross-Currency Goals",
@@ -34,11 +35,40 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={breadcrumb} />
-      <PageIntro
-        eyebrow="About PariVest"
-        title=" Empowering You To Grow And Manage Your Finances."
-        description="PariVest is a real estate investment management company that makes UK property investment accessible and rewarding. With PariVest, you can invest using Naira and earn returns in Pounds — starting with as little as ₦10,000 or £10."
-      />
+
+      {/* Hero-style intro: copy left, image right — mirrors home Hero */}
+      <section className="hero-section about-hero">
+        <div className="container-shell hero-grid">
+          <div className="hero-copy">
+            <span className="section-kicker">About PariVest</span>
+            <h1>
+              Empowering You To Grow
+              <br />
+              <span>And Manage Your Finances.</span>
+            </h1>
+            <p className="hero-description">
+              PariVest is a real estate investment management company that makes
+              UK property investment accessible and rewarding. Invest using
+              Naira and earn returns in Pounds — starting with as little as
+              ₦10,000 or £10.
+            </p>
+          </div>
+          <div className="hero-art-wrap">
+            <div className="hero-art-orbit orbit-one" aria-hidden="true" />
+            <div className="hero-art-orbit orbit-two" aria-hidden="true" />
+              <Image
+                src="/images/aboutImage.png"
+                alt="Illustration representing PariVest's mission and cross-currency investment approach"
+                width={700}
+                height={620}
+                priority
+                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+                className="hero-art"
+              />
+          </div>
+        </div>
+      </section>
+
       <Section>
         <Container>
           <div className="about-story-grid">
@@ -85,8 +115,8 @@ export default function AboutPage() {
               </span>
               <h3>Options for every goal</h3>
               <p>
-                Whether you're building pounds from naira or growing savings
-                closer to home, each PariVest product is designed for a
+                Whether you&apos;re building pounds from naira or growing
+                savings closer to home, each PariVest product is designed for a
                 different purpose — with terms that match.
               </p>
             </Card>
@@ -104,6 +134,7 @@ export default function AboutPage() {
           </Grid>
         </Container>
       </Section>
+
       {/* <Section tone="soft">
         <Container>
           <div className="company-facts">

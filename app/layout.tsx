@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Inter, Manrope } from "next/font/google";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -28,6 +27,7 @@ const manrope = Manrope({
 });
 
 const siteUrl = siteUrlForSchema;
+const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -106,34 +106,34 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <Script
-          id="parivest-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `try{var saved=localStorage.getItem('parivest-theme');var system=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=saved==='dark'||saved==='light'?saved:system;}catch(e){document.documentElement.dataset.theme='light';}`,
-          }}
-        />
-        <JsonLd data={[organizationSchema, financialServiceSchema]} />
-      </head>
       <body className={`${inter.variable} ${manrope.variable}`}>
+        <JsonLd data={[organizationSchema, financialServiceSchema]} />
+        {metaPixelId ? (
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style={{ display: "none" }}
+              alt=""
+              src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
+            />
+          </noscript>
+        ) : null}
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <ThemeProvider>
-          <ConsentProvider>
-            <MotionProvider>
-              <AnalyticsProvider />
-              <RouteAnnouncer />
-              <Header />
-              <main id="main-content" tabIndex={-1}>
-                {children}
-              </main>
-              <Footer />
-              <CookieConsent />
-            </MotionProvider>
-          </ConsentProvider>
-        </ThemeProvider>
+        <ConsentProvider>
+          <MotionProvider>
+            <AnalyticsProvider />
+            <RouteAnnouncer />
+            <Header />
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+            <CookieConsent />
+          </MotionProvider>
+        </ConsentProvider>
       </body>
     </html>
   );

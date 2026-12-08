@@ -3,8 +3,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { HeroBadge } from "@/components/HeroBadge";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
-import { FadeIn } from "./FadeIn";
-import { RevealHeroImage } from "./RevealHeroImage";
 
 export function Hero() {
   return (
@@ -30,17 +28,15 @@ export function Hero() {
         <div className="hero-art-wrap">
           <div className="hero-art-orbit orbit-one" aria-hidden="true" />
           <div className="hero-art-orbit orbit-two" aria-hidden="true" />
-          <RevealHeroImage delay={0.1}>
-            <Image
-              src="/images/heroImage.png"
-              alt="Illustration showing a UK property portfolio connected to Naira and Pounds currency symbols"
-              width={700}
-              height={620}
-              priority
-              sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
-              className="hero-art"
-            />
-          </RevealHeroImage>
+          <Image
+            src="/images/heroImage.png"
+            alt="Illustration showing a UK property portfolio connected to Naira and Pounds currency symbols"
+            width={700}
+            height={620}
+            priority
+            sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+            className="hero-art"
+          />
         </div>
       </div>
       {/* <div className="container-shell hero-bottom-row">

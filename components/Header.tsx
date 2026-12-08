@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -15,7 +14,9 @@ const navLinks = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-
+  const handleButtonClick = () => {
+    setMenuOpen(true);
+  };
   return (
     <header className="site-header">
       <div className="container-shell header-inner">
@@ -46,7 +47,7 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
-          <ThemeToggle />
+          {/* <ThemeToggle /> */}
           <Link
             href="/contact"
             className="button button-primary button-sm header-cta"
@@ -68,7 +69,7 @@ export function Header() {
           aria-label={
             menuOpen ? "Close navigation menu" : "Open navigation menu"
           }
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={handleButtonClick}
         >
           {menuOpen ? (
             <X size={21} aria-hidden="true" />
