@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import type { EntryFieldTypes } from "contentful";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { JsonLd } from "@/components/JsonLd";
@@ -15,8 +16,21 @@ export const metadata: Metadata = pageMetadata(
 
 export const revalidate = 60;
 
+type VideoSkeleton = {
+  contentTypeId: "video";
+  fields: {
+    name: EntryFieldTypes.Text;
+    excerpt?: EntryFieldTypes.Text;
+    dateAndTime?: EntryFieldTypes.Date;
+    thumbnail?: EntryFieldTypes.AssetLink;
+    video?: EntryFieldTypes.AssetLink;
+  };
+};
+
 export default async function TutorialsPage() {
-  const response = await client.getEntries({ content_type: "video" });
+  const response = await client.getEntries<VideoSkeleton>({
+    content_type: "video",
+  });
   const videos = response.items;
 
   const schema = {
@@ -27,10 +41,7 @@ export default async function TutorialsPage() {
     itemListElement: videos.map((video, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name:
-        (video.fields.name as string | undefined) ||
-        (video.fields.title as string | undefined) ||
-        "Tutorial Video",
+      name: video.fields.name || "Tutorial Video",
     })),
   };
 
@@ -81,7 +92,14 @@ export default async function TutorialsPage() {
           ) : (
             <div className="grid-layout">
               {videos.map((video) => (
-                <TutorialCard key={video.sys.id} post={video.fields} />
+                <TutorialCard
+                  key={video.sys.id}
+                  post={
+                    video.fields as unknown as Parameters<
+                      typeof TutorialCard
+                    >[0]["post"]
+                  }
+                />
               ))}
             </div>
           )}
