@@ -16,7 +16,6 @@ export const metadata: Metadata = pageMetadata(
 export const revalidate = 60;
 
 export default async function TutorialsPage() {
-  // Fetch the videos from Contentful
   const response = await client.getEntries({ content_type: "video" });
   const videos = response.items;
 
@@ -28,7 +27,10 @@ export default async function TutorialsPage() {
     itemListElement: videos.map((video, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: video.fields.name || video.fields.title || "Tutorial Video",
+      name:
+        (video.fields.name as string | undefined) ||
+        (video.fields.title as string | undefined) ||
+        "Tutorial Video",
     })),
   };
 
@@ -36,7 +38,6 @@ export default async function TutorialsPage() {
     <>
       <JsonLd data={schema} />
 
-      {/* Hero-style intro */}
       <section className="hero-section tutorials-hero">
         <div className="container-shell hero-grid">
           <div className="hero-copy">
@@ -54,15 +55,15 @@ export default async function TutorialsPage() {
           <div className="hero-art-wrap">
             <div className="hero-art-orbit orbit-one" aria-hidden="true" />
             <div className="hero-art-orbit orbit-two" aria-hidden="true" />
-              <Image
-                src="/images/tutorialsImage.png"
-                alt="Illustration representing PariVest tutorials and video guides"
-                width={700}
-                height={620}
-                priority
-                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
-                className="hero-art"
-              />
+            <Image
+              src="/images/tutorialsImage.png"
+              alt="Illustration representing PariVest tutorials and video guides"
+              width={700}
+              height={620}
+              priority
+              sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+              className="hero-art"
+            />
           </div>
         </div>
       </section>
