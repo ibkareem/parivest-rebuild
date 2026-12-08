@@ -21,8 +21,6 @@ import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { products, testimonials } from "@/lib/content";
 import { OverviewCard } from "./OverviewCard";
-import { Stagger, StaggerItem } from "./Stagger";
-import { FadeIn } from "./FadeIn";
 
 export function ProductOverview({
   includeAll = true,
@@ -212,8 +210,8 @@ export function TrustPreview() {
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <Stagger className="trust-points">
-            <StaggerItem>
+          <div className="trust-points">
+            <div>
               <span>
                 <Landmark size={20} aria-hidden="true" />
               </span>
@@ -224,8 +222,8 @@ export function TrustPreview() {
                   current PariVest FAQ.
                 </p>
               </div>
-            </StaggerItem>
-            <StaggerItem>
+            </div>
+            <div>
               <span>
                 <FileCheck2 size={20} aria-hidden="true" />
               </span>
@@ -236,8 +234,8 @@ export function TrustPreview() {
                   published on the current website.
                 </p>
               </div>
-            </StaggerItem>
-            <StaggerItem>
+            </div>
+            <div>
               <span>
                 <ShieldCheck size={20} aria-hidden="true" />
               </span>
@@ -248,8 +246,8 @@ export function TrustPreview() {
                   plan terms matter.
                 </p>
               </div>
-            </StaggerItem>
-          </Stagger>
+            </div>
+          </div>
         </div>
         <div className="partner-reference-band">
           <span className="partner-reference-label">

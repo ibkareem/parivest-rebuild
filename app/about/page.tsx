@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowUpRight, Compass, Handshake, Layers3 } from "lucide-react";
+import { Compass, Handshake, Layers3 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Grid } from "@/components/ui/Grid";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
-import { FadeIn } from "@/components/FadeIn";
-import { companyDetails } from "@/lib/content";
 import { pageMetadata, siteUrlForSchema } from "@/lib/metadata";
 import { JsonLd } from "@/components/JsonLd";
 import Image from "next/image";
@@ -56,15 +53,15 @@ export default function AboutPage() {
           <div className="hero-art-wrap">
             <div className="hero-art-orbit orbit-one" aria-hidden="true" />
             <div className="hero-art-orbit orbit-two" aria-hidden="true" />
-              <Image
-                src="/images/aboutImage.png"
-                alt="Illustration representing PariVest's mission and cross-currency investment approach"
-                width={700}
-                height={620}
-                priority
-                sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
-                className="hero-art"
-              />
+            <Image
+              src="/images/aboutImage.png"
+              alt="Illustration representing PariVest's mission and cross-currency investment approach"
+              width={700}
+              height={620}
+              priority
+              sizes="(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px"
+              className="hero-art"
+            />
           </div>
         </div>
       </section>
